@@ -1,164 +1,261 @@
 'use client';
 
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { findService, services } from '@/lib/services';
+import { useState, useEffect, useRef } from 'react';
 import {
-  validateContact,
-  type ContactFieldErrors,
-  type ContactResponse,
+  languages,
+  parseInquiry,
+  emailText,
+  emailSubject,
+  type Errors,
+  type Inquiry,
 } from '@/lib/content/contact';
+import { contactEmail } from '@/lib/seo';
+import { Arrow } from './UI';
 
-type Status = 'idle' | 'submitting' | 'success' | 'error';
+export default function ContactForm({ enabled }: { enabled: boolean }) {
+  const [errors, setErrors] = useState<Errors>({});
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'draft' | 'failed' | 'limited'>(
+    'idle',
+  );
 
-export default function ContactForm() {
-  const fieldId = useId();
-  const [status, setStatus] = useState<Status>('idle');
-  const [errors, setErrors] = useState<ContactFieldErrors>({});
-  const [notice, setNotice] = useState('');
-  const formRef = useRef<HTMLFormElement>(null);
+  const [selected, setSelected] = useState('');
+  const [draft, setDraft] = useState('');
+  const [copied, setCopied] = useState<'yes' | 'no'>();
+  // State updates are async, so a ref blocks a second click in the same tick.
+  const pending = useRef(false);
+  // Focus after rendering, since fields are disabled while a request is pending.
+  const focusField = useRef<string>(undefined);
+  useEffect(() => {
+    if (!focusField.current) return;
+    document.getElementById(focusField.current)?.focus();
+    focusField.current = undefined;
+  }, [errors, status]);
+  const sentMessage = useRef<HTMLParagraphElement>(null);
+  // The form is replaced on success, so move focus to the confirmation.
+  useEffect(() => {
+    if (status === 'sent') sentMessage.current?.focus();
+  }, [status]);
+  const service = findService(selected);
+  useEffect(() => {
+    function useQuoteLink() {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#contact-')) return;
+      const next = findService(hash.slice('#contact-'.length));
+      if (!next) return;
+      setSelected(next.id);
+      setErrors((prev) => ({ ...prev, service: undefined }));
+      setStatus((prev) => (prev === 'sent' || prev === 'draft' ? 'idle' : prev));
+      // Allow clicking the same quote link again after manually changing services.
+      history.replaceState(history.state, '', '#contact');
+    }
+    useQuoteLink();
+    window.addEventListener('hashchange', useQuoteLink);
+    return () => window.removeEventListener('hashchange', useQuoteLink);
+  }, []);
 
-  const nameId = `${fieldId}-name`;
-  const emailId = `${fieldId}-email`;
-  const messageId = `${fieldId}-message`;
+  function invalid(fields: Errors) {
+    setErrors(fields);
+    setStatus('idle');
+    focusField.current = Object.keys(fields)[0];
+  }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    const data = new FormData(event.currentTarget);
-    const payload = {
-      name: String(data.get('name') ?? ''),
-      email: String(data.get('email') ?? ''),
-      message: String(data.get('message') ?? ''),
-    };
-
-    const clientErrors = validateContact(payload);
-    if (Object.keys(clientErrors).length > 0) {
-      setErrors(clientErrors);
-      setStatus('error');
-      setNotice('Please check the fields below.');
+    if (pending.current) return;
+    const input = Object.fromEntries(new FormData(event.currentTarget));
+    const { data, errors } = parseInquiry(input);
+    if (Object.keys(errors).length) return invalid(errors);
+    setErrors({});
+    if (!enabled) {
+      setDraft('To: ' + contactEmail + '\nSubject: ' + emailSubject(data) + '\n\n' + emailText(data));
+      setCopied(undefined);
+      setStatus('draft');
+      window.location.href =
+        'mailto:' +
+        contactEmail +
+        '?subject=' +
+        encodeURIComponent(emailSubject(data)) +
+        '&body=' +
+        encodeURIComponent(emailText(data));
       return;
     }
-
-    setStatus('submitting');
-    setErrors({});
-    setNotice('');
-
+    pending.current = true;
+    setStatus('sending');
     try {
-      const response = await fetch('/api/contact', {
+      const response = await fetch('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(input),
       });
-
-      const result = (await response.json()) as ContactResponse;
-
-      if (!response.ok || !result.ok) {
-        setErrors(result.errors ?? {});
-        setStatus('error');
-        setNotice(result.message || 'Something went wrong. Please email us directly.');
-        return;
-      }
-
-      setStatus('success');
-      setNotice(result.message);
-      formRef.current?.reset();
+      const result = await response.json();
+      if (result.errors) return invalid(result.errors);
+      if (response.ok && result.ok) return setStatus('sent');
+      setStatus(response.status === 429 ? 'limited' : 'failed');
     } catch {
-      setStatus('error');
-      setNotice(
-        'We could not send that. Please email contact@orcacast.com instead.',
-      );
+      setStatus('failed');
+    } finally {
+      pending.current = false;
     }
   }
 
-  const inputClass =
-    'w-full border border-line bg-paper px-4 py-3 text-base text-ink placeholder:text-ash transition-colors focus:border-surf';
+  async function copyDraft() {
+    try {
+      await navigator.clipboard.writeText(draft);
+      setCopied('yes');
+    } catch {
+      setCopied('no');
+    }
+  }
+
+  // Clear a field's error once it changes, and retire a draft that is now stale.
+  function edited(event: React.FormEvent<HTMLFormElement>) {
+    const key = (event.target as HTMLInputElement).name as keyof Inquiry;
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
+    if (status === 'draft') setStatus('idle');
+  }
+
+  function attrs(key: keyof Inquiry) {
+    return {
+      id: key,
+      name: key,
+      required: key !== 'recording',
+      'aria-invalid': Boolean(errors[key]),
+      'aria-describedby': errors[key] ? key + '-error' : undefined,
+    };
+  }
+  function error(key: keyof Inquiry) {
+    return (
+      errors[key] && (
+        <span role="alert" className="error" id={key + '-error'}>
+          {errors[key]}
+        </span>
+      )
+    );
+  }
+
+  if (status === 'sent')
+    return (
+      <p role="status" ref={sentMessage} tabIndex={-1} className="sent">
+        Request received. I’ll confirm the scope and available dates by email.
+      </p>
+    );
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate className="max-w-xl">
-      <div className="space-y-6">
-        <div>
-          <label htmlFor={nameId} className="block text-sm font-semibold text-ink">
-            Name
+    <>
+      <noscript>
+        <style>{'#inquiry { display: none }'}</style>
+        <p>Please email your brief using the address above.</p>
+      </noscript>
+      <form id="inquiry" onSubmit={submit} onChange={edited} noValidate method="post" action="/api/inquiries">
+        <p className="note">
+          {enabled
+            ? 'All fields required except the link.'
+            : 'This opens your email app. Review the draft and send it there. All fields except the link are required.'}
+        </p>
+        <input type="text" name="website" hidden tabIndex={-1} autoComplete="off" aria-hidden="true" />
+        <fieldset disabled={status === 'sending'}>
+          <legend className="sr-only">Project request</legend>
+          <div className="pair">
+            <label>
+              Name
+              <input {...attrs('name')} autoComplete="name" maxLength={80} />
+              {error('name')}
+            </label>
+            <label>
+              Email
+              <input {...attrs('email')} type="email" autoComplete="email" maxLength={254} />
+              {error('email')}
+            </label>
+          </div>
+          <label>
+            Service
+            <select
+              {...attrs('service')}
+              value={selected}
+              onChange={(event) => setSelected(event.currentTarget.value)}
+            >
+              <option value="" disabled>
+                Choose a service
+              </option>
+              {services.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+            {error('service')}
           </label>
-          <input
-            id={nameId}
-            name="name"
-            type="text"
-            autoComplete="name"
-            required
-            aria-invalid={errors.name ? true : undefined}
-            aria-describedby={errors.name ? `${nameId}-error` : undefined}
-            className={`mt-2 ${inputClass}`}
-            placeholder="Bisma Kho"
-          />
-          {errors.name ? (
-            <p id={`${nameId}-error`} className="mt-2 text-sm text-deep-surf">
-              {errors.name}
-            </p>
-          ) : null}
-        </div>
-
-        <div>
-          <label htmlFor={emailId} className="block text-sm font-semibold text-ink">
-            Email
+          <label>
+            {service?.link ?? 'Recording or product link'} (optional)
+            <input
+              {...attrs('recording')}
+              type="url"
+              inputMode="url"
+              maxLength={2048}
+              placeholder="https://"
+            />
+            {error('recording')}
+            <span className="note">Public or permissioned links only. Leave out passwords.</span>
           </label>
-          <input
-            id={emailId}
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={errors.email ? `${emailId}-error` : undefined}
-            className={`mt-2 ${inputClass}`}
-            placeholder="you@company.com"
-          />
-          {errors.email ? (
-            <p id={`${emailId}-error`} className="mt-2 text-sm text-deep-surf">
-              {errors.email}
-            </p>
-          ) : null}
-        </div>
-
-        <div>
-          <label htmlFor={messageId} className="block text-sm font-semibold text-ink">
-            Message
+          <label>
+            Spoken language
+            <select {...attrs('language')}>
+              {languages.map((lang) => (
+                <option key={lang}>{lang}</option>
+              ))}
+            </select>
+            <span className="note">
+              For other languages, name the language in your brief so I can check feasibility.
+            </span>
+            {error('language')}
           </label>
-          <textarea
-            id={messageId}
-            name="message"
-            rows={5}
-            required
-            aria-invalid={errors.message ? true : undefined}
-            aria-describedby={errors.message ? `${messageId}-error` : undefined}
-            className={`mt-2 resize-y ${inputClass}`}
-            placeholder="What are you working with, and what do you want from it?"
-          />
-          {errors.message ? (
-            <p id={`${messageId}-error`} className="mt-2 text-sm text-deep-surf">
-              {errors.message}
+          <label>
+            Project brief
+            <textarea
+              {...attrs('brief')}
+              rows={4}
+              maxLength={1500}
+              placeholder={
+                service?.prompt ?? 'What are you making, who is it for and when do you need it?'
+              }
+            />
+            {error('brief')}
+          </label>
+          <div className="actions">
+            <button className="button" type="submit">
+              {status === 'sending' ? 'Sending…' : enabled ? 'Send request' : 'Open email draft'}{' '}
+              <Arrow />
+            </button>
+            <a href="/privacy">Privacy</a>
+          </div>
+        </fieldset>
+        {status === 'draft' && (
+          <div className="draft">
+            <p role="status">
+              Nothing sent yet. If your email app didn’t open, copy the draft and email it to{' '}
+              <a href={'mailto:' + contactEmail}>{contactEmail}</a>.
             </p>
-          ) : null}
-        </div>
-      </div>
-
-      <button
-        type="submit"
-        disabled={status === 'submitting'}
-        className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-surf px-7 py-4 text-base font-semibold text-ink transition-colors hover:bg-deep-surf hover:text-paper disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:py-3.5"
-      >
-        {status === 'submitting' ? 'Sending…' : 'Send message'}
-      </button>
-
-      {/* Announced to screen readers without stealing focus. */}
-      <p
-        role="status"
-        aria-live="polite"
-        className={`mt-5 text-sm ${
-          status === 'success' ? 'text-deep-surf' : 'text-graphite'
-        }`}
-      >
-        {notice}
-      </p>
-    </form>
+            <button type="button" className="copy" onClick={copyDraft}>
+              {copied === 'yes' ? 'Copied' : 'Copy draft'}
+            </button>
+            <span className="sr-only" role="status">
+              {copied === 'yes' && 'Draft copied.'}
+            </span>
+            {copied === 'no' && (
+              <textarea readOnly rows={8} aria-label="Email draft to copy" value={draft} />
+            )}
+          </div>
+        )}
+        {(status === 'failed' || status === 'limited') && (
+          <p role="alert" className="error">
+            {status === 'limited'
+              ? 'Too many attempts. Please wait ten minutes.'
+              : 'Delivery couldn’t be confirmed. Try again later.'}{' '}
+            You can also email <a href={'mailto:' + contactEmail}>{contactEmail}</a>.
+          </p>
+        )}
+      </form>
+    </>
   );
 }

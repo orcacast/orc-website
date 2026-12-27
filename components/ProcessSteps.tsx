@@ -1,82 +1,34 @@
-import ScrollReveal from './ScrollReveal';
-import type { ProcessStep } from '@/lib/content/services';
+const steps = [
+  [
+    'Share your brief',
+    'Send a recording, product link or idea. Tell me who you want to reach and where the video will run.',
+  ],
+  [
+    'Agree on scope',
+    'I review your material and usage rights. We confirm the deliverables, fee and dates before payment.',
+  ],
+  [
+    'Review the creative',
+    'For ads, approve the script or shot plan first. For every project, review the first cuts and send one set of notes.',
+  ],
+  [
+    'Download and post',
+    'I deliver finished vertical videos by private link. You publish them on your own accounts.',
+  ],
+];
 
-interface ProcessStepsProps {
-  steps: ProcessStep[];
-  heading: string;
-  intro?: string;
-  /** Ground the section sits on, which sets the type colours. */
-  tone?: 'light' | 'navy';
-}
-
-export default function ProcessSteps({
-  steps,
-  heading,
-  intro,
-  tone = 'light',
-}: ProcessStepsProps) {
-  const navy = tone === 'navy';
-
+export default function ProcessSteps() {
   return (
-    <section
-      className={
-        navy ? 'on-navy bg-deep-sea py-32 md:py-40' : 'bg-shell py-20 md:py-28'
-      }
-      aria-labelledby="process-heading"
-    >
-      <div className="mx-auto max-w-6xl px-5 md:px-8">
-        <ScrollReveal>
-          <h2
-            id="process-heading"
-            className={`max-w-2xl text-3xl font-extrabold tracking-tight md:text-4xl ${
-              navy ? 'text-paper' : 'text-ink'
-            }`}
-          >
-            {heading}
-          </h2>
-          {intro ? (
-            <p
-              className={`mt-5 max-w-xl text-base leading-relaxed ${
-                navy ? 'text-navy-body' : 'text-graphite'
-              }`}
-            >
-              {intro}
-            </p>
-          ) : null}
-        </ScrollReveal>
-
-        <ol className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step, index) => (
-            <ScrollReveal
-              key={step.number}
-              as="li"
-              delay={index * 80}
-              className={`h-full border p-6 md:p-7 ${
-                navy ? 'border-current bg-open-water' : 'border-line bg-paper'
-              }`}
-            >
-              <span
-                className={`text-xs font-semibold uppercase tracking-[0.18em] ${
-                  navy ? 'text-glow' : 'text-deep-surf'
-                }`}
-              >
-                {step.number}
-              </span>
-              <h3
-                className={`mt-4 text-lg font-bold tracking-tight ${
-                  navy ? 'text-paper' : 'text-ink'
-                }`}
-              >
-                {step.title}
-              </h3>
-              <p
-                className={`mt-3 text-sm leading-relaxed ${
-                  navy ? 'text-navy-body' : 'text-graphite'
-                }`}
-              >
-                {step.description}
-              </p>
-            </ScrollReveal>
+    <section className="section process">
+      <div className="wrap">
+        <h2>How it works</h2>
+        <ol>
+          {steps.map(([title, body], i) => (
+            <li key={title}>
+              <span>0{i + 1}</span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </li>
           ))}
         </ol>
       </div>

@@ -1,7 +1,8 @@
 node_modules
 .next
 out
-.env*.local
+.env*
+.private/
 next-env.d.ts
 *.tsbuildinfo
 .DS_Store

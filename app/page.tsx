@@ -1,101 +1,72 @@
-import Link from 'next/link';
 import Hero from '@/components/Hero';
-import StatBand from '@/components/StatBand';
-import ServiceCard from '@/components/ServiceCard';
-import WorkCard from '@/components/WorkCard';
+import { Examples } from '@/components/Players';
+import About from '@/components/About';
+import Contact from '@/components/Contact';
 import ProcessSteps from '@/components/ProcessSteps';
-import CTABand from '@/components/CTABand';
-import ScrollReveal from '@/components/ScrollReveal';
-import { services, processStrip } from '@/lib/content/services';
-import { useCases } from '@/lib/content/useCases';
+import { Services, Pricing } from '@/components/Services';
+import { visibleSlugs } from '@/lib/studio';
+import { pageMetadata } from '@/lib/seo';
 
-const featured = useCases.slice(0, 4);
+export const metadata = pageMetadata(
+  'Video Clipping, AI Video Ads & AI UGC',
+  'Turn long recordings into short clips, showcase a product with cinematic AI ads or introduce it with a disclosed AI presenter. Projects from US$150.',
+  '/',
+);
 
-export default function HomePage() {
+const questions = [
+  [
+    'Which service should I choose?',
+    'If you already have a long recording, choose Video Clipping. For a commercial built around the product itself, choose AI Video Ads. If you want someone to explain it to camera, choose AI UGC.',
+  ],
+  [
+    'Is AI UGC a real customer review?',
+    'No. The presenter and voice are synthetic and clearly labeled. I use your approved product facts and never invent personal experience, testimonials or results.',
+  ],
+  [
+    'Can I use the video in paid ads?',
+    'Tell me the platforms, markets and dates you have in mind. I’ll check usage rights for product assets, voices, presenters and other media, then confirm the permitted uses and any licensing costs in writing.',
+  ],
+  [
+    'What if my recording has fewer than three strong moments?',
+    'I review it before invoicing. If I can’t find three useful clips, I’ll ask for another recording or decline the project.',
+  ],
+  [
+    'What counts as a revision?',
+    'Send one set of notes on text, timing and framing. We agree on a separate price before changing an approved concept, script, presenter, selected moment or export format.',
+  ],
+  [
+    'How will you handle my materials?',
+    'We agree on access and deletion dates before work begins. I ask permission before sharing assets with external AI tools or showing any work in my portfolio.',
+  ],
+  [
+    'Do you publish or manage ads?',
+    'You receive finished files to publish on your accounts. I don’t run campaigns, buy ad space or guarantee views or sales.',
+  ],
+];
+
+export default function Home() {
   return (
     <>
-      {/* paper */}
       <Hero />
-
-      {/* paper, with shell cards */}
-      <section className="bg-paper pb-20 md:pb-28" aria-labelledby="services-heading">
-        <div className="mx-auto max-w-6xl px-5 md:px-8">
-          <ScrollReveal>
-            {/* The one sand accent on this page. */}
-            <span className="block h-px w-16 bg-sand" />
-            <h2
-              id="services-heading"
-              className="mt-8 max-w-2xl text-3xl font-extrabold tracking-tight text-ink md:text-4xl"
-            >
-              Four things, done properly.
-            </h2>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-graphite">
-              We keep the list short so the work stays good. Most clients start
-              with one and add the others once the first is running.
-            </p>
-          </ScrollReveal>
-
-          <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((service, index) => (
-              <ScrollReveal key={service.slug} delay={index * 90} className="h-full">
-                <ServiceCard service={service} index={index} />
-              </ScrollReveal>
+      <Services />
+      <Examples visible={visibleSlugs} />
+      <ProcessSteps />
+      <Pricing />
+      <About />
+      <section className="section faq">
+        <div className="wrap split">
+          <h2>Common questions</h2>
+          <div>
+            {questions.map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
             ))}
           </div>
         </div>
       </section>
-
-      {/* deep-sea */}
-      <StatBand />
-
-      {/* paper */}
-      <section className="bg-paper py-20 md:py-28" aria-labelledby="work-heading">
-        <div className="mx-auto max-w-6xl px-5 md:px-8">
-          <ScrollReveal>
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h2
-                  id="work-heading"
-                  className="max-w-2xl text-3xl font-extrabold tracking-tight text-ink md:text-4xl"
-                >
-                  Recent work.
-                </h2>
-                <p className="mt-5 max-w-xl text-base leading-relaxed text-graphite">
-                  A sample of what we have shipped. Names withheld where clients
-                  prefer it.
-                </p>
-              </div>
-              <Link
-                href="/use-cases"
-                className="shrink-0 text-sm font-semibold text-deep-surf transition-colors hover:text-ink"
-              >
-                See all use cases &rarr;
-              </Link>
-            </div>
-          </ScrollReveal>
-
-          <ul className="mt-12 grid grid-cols-2 gap-5 lg:grid-cols-4">
-            {featured.map((useCase, index) => (
-              <ScrollReveal key={useCase.id} as="li" delay={index * 70} className="flex">
-                <WorkCard useCase={useCase} />
-              </ScrollReveal>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* shell */}
-      <ProcessSteps
-        heading="Send footage. We cut. You approve. You post."
-        intro="Four steps, the same every week. You are never waiting on us to tell you where something is."
-        steps={processStrip}
-      />
-
-      {/* abyss */}
-      <CTABand
-        heading="You already have the footage."
-        body="Tell us what you are sitting on and what you want it to do. We will tell you honestly whether we can help."
-      />
+      <Contact />
     </>
   );
 }

@@ -1,45 +1,61 @@
-/** Shape accepted by POST /api/contact. */
-export interface ContactPayload {
-  name: string;
-  email: string;
-  message: string;
+import { findService } from '../services';
+export const languages = ['English', 'Bahasa Indonesia', 'Other'];
+export type Inquiry = Record<'name' | 'email' | 'service' | 'recording' | 'language' | 'brief', string>;
+export type Errors = Partial<Inquiry>;
+
+export function parseInquiry(input: Record<string, unknown>) {
+  const field = (name: keyof Inquiry) => (typeof input[name] === 'string' ? input[name].trim() : '');
+  const data = {
+    name: field('name'),
+    email: field('email'),
+    service: field('service'),
+    recording: field('recording'),
+    language: field('language'),
+    brief: field('brief'),
+  };
+  const errors: Errors = {};
+  if (!data.name || data.name.length > 80 || /[\x00-\x1f]/.test(data.name))
+    errors.name = 'Enter your name using up to 80 characters.';
+  if (
+    data.email.length > 254 ||
+    !/^[a-z\d!#$%&'*+/=?^_`{|}~.-]+@[a-z\d-]+(?:\.[a-z\d-]+)+$/i.test(data.email) ||
+    /(^\.|\.\.|\.@|@-|\.-|-(\.|$))/.test(data.email)
+  )
+    errors.email = 'Enter a valid email address.';
+  if (!findService(data.service)) errors.service = 'Choose Video Clipping, AI Video Ads or AI UGC.';
+  if (data.recording || (input.recording != null && typeof input.recording !== 'string')) {
+    try {
+      const url = new URL(data.recording);
+      if (
+        !/^https:\/\//i.test(data.recording) ||
+        /\s/.test(data.recording) ||
+        url.username ||
+        url.password ||
+        data.recording.length > 2048
+      )
+        throw new Error();
+    } catch {
+      errors.recording = 'Use an HTTPS link without credentials, or leave this blank.';
+    }
+  }
+  if (!languages.includes(data.language)) errors.language = 'Choose a language.';
+  if (data.brief.length < 10 || data.brief.length > 1500 || data.brief.includes('\0'))
+    errors.brief = 'Describe your project in 10 to 1,500 characters.';
+  return { data, errors };
 }
 
-export interface ContactFieldErrors {
-  name?: string;
-  email?: string;
-  message?: string;
+export function emailText(d: Inquiry) {
+  return [
+    'Service: ' + findService(d.service)?.name,
+    'Name: ' + d.name,
+    'Email: ' + d.email,
+    'Language: ' + d.language,
+    'Project link: ' + (d.recording || 'To follow'),
+    '',
+    d.brief,
+  ].join('\n');
 }
 
-export interface ContactResponse {
-  ok: boolean;
-  message: string;
-  errors?: ContactFieldErrors;
-}
-
-/** Deliberately permissive: shape check only, no attempt to prove deliverability. */
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/**
- * Shared by the client form and the route handler, so a submission cannot pass
- * one and fail the other. The server always re-runs it — client validation is
- * a convenience, never the gate.
- */
-export function validateContact(input: Partial<ContactPayload>): ContactFieldErrors {
-  const errors: ContactFieldErrors = {};
-
-  const name = input.name?.trim() ?? '';
-  const email = input.email?.trim() ?? '';
-  const message = input.message?.trim() ?? '';
-
-  if (name.length < 2) errors.name = 'Please enter your name.';
-  else if (name.length > 100) errors.name = 'That name is too long.';
-
-  if (!EMAIL_PATTERN.test(email)) errors.email = 'Please enter a valid email address.';
-  else if (email.length > 200) errors.email = 'That email address is too long.';
-
-  if (message.length < 10) errors.message = 'Please give us a little more detail.';
-  else if (message.length > 4000) errors.message = 'Please keep this under 4,000 characters.';
-
-  return errors;
+export function emailSubject(d: Inquiry) {
+  return 'Orcacast quote request - ' + findService(d.service)?.name;
 }

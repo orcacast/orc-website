@@ -1,38 +1,80 @@
-import Link from 'next/link';
-import ScrollReveal from './ScrollReveal';
+import { requestLabel, visibleSlugs } from '@/lib/studio';
+import { Arrow, Label, Play } from './UI';
+import { Deck } from './Players';
+import { concepts, samples } from '@/lib/samples';
+import { ServiceMenu } from './Services';
+
+function Waves() {
+  return (
+    <svg className="waves" viewBox="0 0 1000 500" preserveAspectRatio="none" fill="none" aria-hidden>
+      {Array.from({ length: 32 }, (_, i) => (
+        <path
+          key={i}
+          d={
+            'M0 ' +
+            (270 + i * 3) +
+            ' C 200 ' +
+            (80 + i * 11) +
+            ' 330 ' +
+            (540 - i * 6) +
+            ' 550 ' +
+            (215 + i * 4) +
+            ' S850 ' +
+            (20 + i * 12) +
+            ' 1000 ' +
+            (170 + i * 5)
+          }
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+      ))}
+    </svg>
+  );
+}
 
 export default function Hero() {
+  // Feature one example per service. Any approved clip can represent clipping.
+  const clip = samples.find((item) => visibleSlugs.includes(item.slug));
+  const deck = clip && concepts.every((item) => visibleSlugs.includes(item.slug));
   return (
-    <section className="bg-paper">
-      <div className="mx-auto max-w-6xl px-5 pb-20 pt-16 md:px-8 md:pb-32 md:pt-28">
-        <ScrollReveal>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ash">
-            Media agency
-          </p>
-          <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-5xl md:text-6xl lg:text-7xl">
-            We turn long-form content into short-form performance.
+    <section className="hero">
+      <Waves />
+      <div className="wrap hero-inner">
+        <div className="hero-copy">
+          <Label>AI video creative studio</Label>
+          <h1>
+            Short-form videos
+            <br />
+            built around
+            <br />
+            <em>your brand.</em>
           </h1>
-          <p className="mt-7 max-w-xl text-base leading-relaxed text-graphite md:text-lg">
-            You have the footage. We build the system that turns it into reach —
-            clipped for vertical, put behind paid spend, and posted on a schedule
-            that holds.
+          <p className="intro">
+            Video clipping, AI video ads and AI UGC for TikTok, Reels and Shorts. From a podcast
+            highlight to a product launch, projects start at <strong>US$150.</strong>
           </p>
-
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link
-              href="/about#contact"
-              className="inline-flex items-center justify-center rounded-full bg-surf px-7 py-4 text-base font-semibold text-ink transition-colors hover:bg-deep-surf hover:text-paper sm:py-3.5"
-            >
-              Book a call
-            </Link>
-            <Link
-              href="/use-cases"
-              className="inline-flex items-center justify-center rounded-full border border-line px-7 py-4 text-base font-semibold text-ink transition-colors hover:border-ink sm:py-3.5"
-            >
-              See our work
-            </Link>
+          <div className="actions">
+            <a className="button" href="#contact">
+              {requestLabel}
+              <Arrow />
+            </a>
+            {visibleSlugs.length > 0 ? (
+              <a className="watch" href="#work">
+                {clip && (
+                  <span>
+                    <Play />
+                  </span>
+                )}
+                View portfolio {!clip && <Arrow direction="right" />}
+              </a>
+            ) : (
+              <a className="watch" href="#pricing">
+                Compare pricing <Arrow direction="right" />
+              </a>
+            )}
           </div>
-        </ScrollReveal>
+        </div>
+        {deck ? <Deck clip={clip} /> : <ServiceMenu />}
       </div>
     </section>
   );

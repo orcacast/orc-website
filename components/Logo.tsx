@@ -1,47 +1,20 @@
-interface LogoProps {
-  /**
-   * The colour of the logo itself, not of the surface behind it.
-   * 'light' renders a paper-white fin and wordmark, for navy grounds.
-   * 'dark'  renders an ink fin and wordmark, for paper and shell grounds.
-   */
-  variant?: 'light' | 'dark';
-  /** Hides the ORCACAST wordmark, leaving the fin alone. */
-  markOnly?: boolean;
-  className?: string;
+export function Fin({ ink, accent }: { ink: string; accent: string }) {
+  return (
+    <svg viewBox="0 0 44 36" width="44" height="36" fill={ink} aria-hidden>
+      <path d="M1 27C7 25 12 22 17 15C22 8 28 3 36 2C31 10 30 17 36 23C29 25 25 19 18 22C12 25 8 29 1 27Z" />
+      <path
+        d="M3 31C11 32 16 24 23 25C30 25 34 31 43 24C39 31 33 33 25 31C16 28 12 36 3 31Z"
+        fill={accent}
+      />
+    </svg>
+  );
 }
 
-export default function Logo({
-  variant = 'dark',
-  markOnly = false,
-  className,
-}: LogoProps) {
-  const tone = variant === 'light' ? 'text-paper' : 'text-ink';
-
+export default function Logo() {
   return (
-    <span
-      className={`inline-flex items-center gap-2.5 ${tone} ${className ?? ''}`}
-    >
-      <svg
-        viewBox="0 0 32 32"
-        width="26"
-        height="26"
-        aria-hidden="true"
-        focusable="false"
-        className="shrink-0"
-      >
-        {/* Abstract orca dorsal fin: falcate leading edge, swept trailing edge. */}
-        <path
-          d="M4.2 27.4C5.6 17.8 10.2 8.6 21.4 3.6c-2.6 7.4-2.2 15.6 4.4 23.8Z"
-          fill="currentColor"
-        />
-        {/* Waterline the fin breaks through. */}
-        <rect x="2" y="28.4" width="28" height="1.9" rx="0.95" fill="currentColor" opacity="0.35" />
-      </svg>
-      {!markOnly && (
-        <span className="text-base font-bold uppercase tracking-[0.22em]">
-          Orcacast
-        </span>
-      )}
-    </span>
+    <a href="/" className="wordmark" aria-label="Orcacast home">
+      <Fin ink="currentColor" accent="var(--teal)" />
+      Orcacast
+    </a>
   );
 }
