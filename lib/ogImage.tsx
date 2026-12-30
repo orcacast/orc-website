@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { Fin } from '@/components/Logo';
 import { siteName } from '@/lib/seo';
+
+// ImageResponse needs embedded artwork during the static build.
+const logo = readFileSync(join(process.cwd(), 'public/orcacast-dark.svg'), 'base64');
 
 export const ogSize = { width: 1200, height: 630 };
 export const ogContentType = 'image/png';
@@ -30,21 +34,7 @@ export function renderOgImage({ title, subtitle }: OgImageInput) {
         fontFamily: 'sans-serif',
       }}
     >
-      {/* Wordmark */}
-      <div style={{ display: 'flex', alignItems: 'center' }}>
-        <Fin ink="#fcfdfb" accent="#66f4d6" />
-        <div
-          style={{
-            marginLeft: 18,
-            fontSize: 30,
-            fontWeight: 700,
-            letterSpacing: -1,
-            color: '#fcfdfb',
-          }}
-        >
-          {siteName}
-        </div>
-      </div>
+      <img src={`data:image/svg+xml;base64,${logo}`} alt={siteName} width={212} height={45} />
 
       {/* Headline */}
       <div style={{ display: 'flex', flexDirection: 'column' }}>

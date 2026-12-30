@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46"><rect width="46" height="46" rx="12" fill="#0b2031"/><g transform="translate(1 5)"><path d="M1 27C7 25 12 22 17 15C22 8 28 3 36 2C31 10 30 17 36 23C29 25 25 19 18 22C12 25 8 29 1 27Z" fill="white"/><path d="M3 31C11 32 16 24 23 25C30 25 34 31 43 24C39 31 33 33 25 31C16 28 12 36 3 31Z" fill="#4ce0c2"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6.625 5.6 86 86" width="86" height="86">
+  <title>Orcacast</title>
+  <style>.o{fill:#0B2031}@media (prefers-color-scheme:dark){.o{fill:#66F4D6}}</style>
+  <path class="o" fill-rule="evenodd" d="M12 19C12 9.5 20.5 4.5 28.5 8.5C49 18 70 29 84.5 40.5C93.5 48 90 59.5 79 60C59 61.5 42 71.5 29 87.5C23 94.5 12 91.5 12 82ZM27.5 41C28 26.5 48 24 68.5 44C55 53 27 55.5 27.5 41Z"/>
+</svg>

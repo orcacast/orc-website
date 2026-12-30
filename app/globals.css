@@ -99,15 +99,10 @@ nav,
   grid-template-columns: 1fr auto 1fr;
 }
 .wordmark {
-  gap: 8px;
   width: fit-content;
-  font-size: 26px;
-  font-weight: 770;
-  letter-spacing: -0.063em;
-  line-height: 1;
 }
-.wordmark svg {
-  width: 41px;
+.wordmark img {
+  width: 160px;
   height: auto;
 }
 nav {
@@ -1073,11 +1068,8 @@ textarea::placeholder {
     gap: 8px;
     padding-inline: 15px;
   }
-  .wordmark {
-    font-size: 22px;
-  }
-  .wordmark svg {
-    width: 34px;
+  .wordmark img {
+    width: 136px;
   }
   .intro {
     font-size: 15px;
@@ -1255,8 +1247,8 @@ textarea::placeholder {
     width: 21px;
     height: 21px;
   }
-  .wordmark {
-    gap: 5px;
+  .wordmark img {
+    width: clamp(120px, 35vw, 136px);
   }
   .button.small {
     font-size: 13px;

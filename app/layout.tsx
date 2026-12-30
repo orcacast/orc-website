@@ -12,6 +12,7 @@ const inter = localFont({ src: './fonts/inter.woff2', weight: '100 900', display
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: 'Orcacast',
+  manifest: '/site.webmanifest',
   robots: { index: live, follow: live },
 };
 
