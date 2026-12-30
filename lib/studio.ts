@@ -21,7 +21,8 @@ export const visibleSlugs = [...samples, ...concepts]
     return true;
   })
   .map((item) => item.slug);
-export const live = !preview;
+// Hosting previews should stay out of search without exposing unapproved samples.
+export const live = !preview && process.env.VERCEL_ENV !== 'preview';
 export const turnaroundConfirmed = process.env.TURNAROUND_CONFIRMED === 'true';
 export const requestLabel =
   process.env.STUDIO_FULL === 'true' ? 'Ask for the next opening' : 'Get a quote';

@@ -15,24 +15,24 @@ export default function Privacy() {
         <h1>Privacy</h1>
         <h2>Project requests</h2>
         <p>
-          I use your name, email, service, language, brief and optional project link to review your
+          We use your name, email, service, language, brief and optional project link to review your
           request, respond and agree on a project. Share only material you have permission to share.
           Please leave out passwords.
         </p>
         <p>
           {mailEnabled
-            ? 'The website sends requests through Resend to my Orcacast inbox. It keeps temporary request fingerprints and counters to prevent spam and duplicate messages. It does not store your brief in a website database.'
-            : 'The request tool opens a draft in your email app. Your details stay in this browser until you open the draft. Only sending the email shares your request with my inbox.'}
+            ? 'The website sends requests through Resend to the Orcacast inbox. It keeps temporary request fingerprints and counters to prevent spam and duplicate messages. It does not store your brief in a website database.'
+            : 'The request tool opens a draft in your email app. Your details stay in this browser until you open the draft. Only sending the email shares your request with Orcacast.'}
         </p>
         <h2>Access and retention</h2>
         <p>
-          I work in Indonesia. I and the email services involved in delivery process your inquiry. I
-          delete unused inquiries from my inbox after 30 days. If we work together, we agree on storage,
+          Orcacast is based in Indonesia. We and the email services involved in delivery process your inquiry.
+          We delete unused inquiries from our inbox after 30 days. If we work together, we agree on storage,
           access and deletion dates for your recordings, scripts and brand assets before production.
         </p>
         <p>
-          I ask your permission before using external AI tools with your materials or including a project
-          in my portfolio. The form does not accept file uploads.
+          We ask your permission before using external AI tools with your materials or including a project
+          in our portfolio. The form does not accept file uploads.
         </p>
         <h2>Site traffic</h2>
         <p>

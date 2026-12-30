@@ -42,9 +42,9 @@ test('describes each offer as a minimum price with its quantity', () => {
       offer.eligibleQuantity.unitText,
     ]),
     [
-      ['https://www.orcacast.com/#video-clipping', 150, 3, 'clips'],
-      ['https://www.orcacast.com/#ai-video-ads', 300, 1, 'ad'],
-      ['https://www.orcacast.com/#ai-ugc', 150, 1, 'video'],
+      ['https://www.orcacast.com/services/video-clipping', 150, 3, 'clips'],
+      ['https://www.orcacast.com/services/ai-video-ads', 300, 1, 'ad'],
+      ['https://www.orcacast.com/services/ai-ugc', 150, 1, 'video'],
     ],
   );
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { findService, services } from '@/lib/services';
+import { findService, services, type ServiceId } from '@/lib/services';
 import { useState, useEffect, useRef } from 'react';
 import {
   languages,
@@ -13,13 +13,19 @@ import {
 import { contactEmail } from '@/lib/seo';
 import { Arrow } from './UI';
 
-export default function ContactForm({ enabled }: { enabled: boolean }) {
+export default function ContactForm({
+  enabled,
+  initialService,
+}: {
+  enabled: boolean;
+  initialService?: ServiceId;
+}) {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'draft' | 'failed' | 'limited'>(
     'idle',
   );
 
-  const [selected, setSelected] = useState('');
+  const [selected, setSelected] = useState<string>(initialService ?? '');
   const [draft, setDraft] = useState('');
   const [copied, setCopied] = useState<'yes' | 'no'>();
   // State updates are async, so a ref blocks a second click in the same tick.
@@ -137,7 +143,7 @@ export default function ContactForm({ enabled }: { enabled: boolean }) {
   if (status === 'sent')
     return (
       <p role="status" ref={sentMessage} tabIndex={-1} className="sent">
-        Request received. I’ll confirm the scope and available dates by email.
+        Request received. We’ll confirm the scope and available dates by email.
       </p>
     );
 
@@ -206,7 +212,7 @@ export default function ContactForm({ enabled }: { enabled: boolean }) {
               ))}
             </select>
             <span className="note">
-              For other languages, name the language in your brief so I can check feasibility.
+              For other languages, include the language in your brief so we can confirm availability.
             </span>
             {error('language')}
           </label>

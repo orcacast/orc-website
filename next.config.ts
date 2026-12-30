@@ -4,7 +4,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   poweredByHeader: false,
-  outputFileTracingIncludes: { '/samples/*': ['./media/*'] },
+  outputFileTracingIncludes: {
+    '/samples/*': ['./media/*'],
+    '/services/*/opengraph-image': ['./public/orcacast-dark.svg'],
+  },
   async headers() {
     return [
       {

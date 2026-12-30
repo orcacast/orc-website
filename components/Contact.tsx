@@ -1,10 +1,10 @@
 import { requestLabel, mailEnabled } from '@/lib/studio';
-import { services } from '@/lib/services';
+import { services, type ServiceId } from '@/lib/services';
 import { contactEmail } from '@/lib/seo';
 import ContactForm from './ContactForm';
 import { Label } from './UI';
 
-export default function Contact() {
+export default function Contact({ initialService }: { initialService?: ServiceId }) {
   return (
     <section className="section contact" id="contact">
       {services.map((service) => (
@@ -15,14 +15,14 @@ export default function Contact() {
           <Label>Get in touch</Label>
           <h2>{requestLabel}</h2>
           <p>
-            Tell me what you’re making, who it’s for and when you need it. I’ll confirm the scope, price
-            and available dates by email. A request doesn’t reserve a slot.
+            Tell us what you’re making, who it’s for and when you need it. We’ll confirm the scope,
+            price and available dates by email. A request doesn’t reserve a slot.
           </p>
           <a className="contact-email" href={'mailto:' + contactEmail}>
             {contactEmail}
           </a>
         </div>
-        <ContactForm enabled={mailEnabled} />
+        <ContactForm enabled={mailEnabled} initialService={initialService} />
       </div>
     </section>
   );

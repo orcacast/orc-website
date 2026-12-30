@@ -61,3 +61,12 @@ export type ServiceId = (typeof services)[number]['id'];
 export function findService(id: string) {
   return services.find((service) => service.id === id);
 }
+
+export type Service = (typeof services)[number];
+export function servicePath(id: ServiceId) {
+  return '/services/' + id;
+}
+
+export function startingPrice(service: Service) {
+  return 'From US$' + service.price + ' for ' + service.unit;
+}

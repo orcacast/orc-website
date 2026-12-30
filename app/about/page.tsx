@@ -3,8 +3,8 @@ import Contact from '@/components/Contact';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata(
-  'About the Video Clipping, AI Video Ads & AI UGC Studio',
-  'Meet the founder behind Orcacast, an Indonesian studio for video clipping, AI video ads and AI UGC.',
+  'About the Studio',
+  'Orcacast is a short-form video studio in Indonesia offering video clipping, AI video ads and AI UGC in English and Bahasa Indonesia.',
   '/about',
 );
 export default function AboutPage() {

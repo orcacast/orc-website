@@ -1,11 +1,11 @@
 const steps = [
   [
     'Share your brief',
-    'Send a recording, product link or idea. Tell me who you want to reach and where the video will run.',
+    'Send a recording, product link or idea. Tell us who you want to reach and where the video will run.',
   ],
   [
     'Agree on scope',
-    'I review your material and usage rights. We confirm the deliverables, fee and dates before payment.',
+    'We review your material and usage rights, then confirm the deliverables, fee and dates before payment.',
   ],
   [
     'Review the creative',
@@ -13,7 +13,7 @@ const steps = [
   ],
   [
     'Download and post',
-    'I deliver finished vertical videos by private link. You publish them on your own accounts.',
+    'Download your finished vertical videos from a private link and publish them on your own accounts.',
   ],
 ];
 

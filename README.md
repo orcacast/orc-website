@@ -40,14 +40,20 @@ Set these on the server at both build and runtime. Rebuild after changing them s
 
 ## Before publication
 
-1. Confirm the founder bio, privacy practices and contact address. Add a verified name in `components/About.tsx`. No name or portrait was assumed.
+1. Confirm the studio description, privacy practices and contact address. Keep the copy in the studio voice.
 2. Run a rehearsal per service including generation, revision and export costs. Revisit the price or scope if the three-clip package takes over five hours.
 3. Review the three original, scripted English demos. They use synthetic voices, still portraits, waveform graphics and timed captions. They illustrate editing choices but do not show real interview footage. Prefer owned or licensed interview footage for the live portfolio. Update `lib/samples.ts`, the disclosure in `components/Players.tsx` and the matching files under `media/` together. Replace the original intro and transcript with the corresponding source.
    The AI Video Ads and AI UGC concepts are stills with a shot plan and script respectively. Replace them with cleared video examples when available and change the renderer and required file checks together.
 4. Keep a private rights register outside the public build. Record owner, written approval, exact assets, attribution, expiry and review date per slug. Review monthly. Revoke a withdrawn slug, rebuild, remove the assets and purge cached copies. Never put private footage, contracts or the strategy documents in `public/` or source control.
 5. Verify delivery and replies at contact@orcacast.com. Without mail configuration the form opens a draft for the visitor to send. A plain email link is always available. With delivery enabled, test that each service is correctly preselected, its subject and brief arrive once and Reply-To is correct. Delete unused inquiries after 30 days in the inbox and check provider retention settings.
-6. Review the staging site on a real phone. Check keyboard playback, captions, seeking, layout and the contact flow. Check `/services#clipping` lands at `/#services`, `/pricing` at `/#pricing`, `/use-cases` at `/#work`, `/contact` at `/#contact`, and `/about#contact` on the founder page.
+6. Review the staging site on a real phone. Check keyboard playback, captions, seeking, layout and the contact flow. Check `/services#clipping` lands at `/#services`, `/pricing` at `/#pricing`, `/use-cases` at `/#work`, `/contact` at `/#contact`, and `/about#contact` on the studio page.
 7. Record the host and current deployment ID, obtain approval to publish, then repeat the checks on the public domain. For a mail problem, unset `INQUIRIES_ENABLED` and rebuild. For a broader issue, unset the preview and approval flags and rebuild the media-free site.
+
+## Search and AI discovery
+
+Each catalog entry has one canonical page under `/services/`. Edit prices and package scope in `lib/services.ts`, and buyer questions and illustrative scripts in `lib/content/servicePages.ts`. Home links, the sitemap, structured offers and the optional `/llms.txt` directory use the catalog. Keep all important facts in visible HTML.
+
+The wildcard rule in `/robots.txt` allows public pages for Googlebot, Bingbot and OAI-SearchBot and excludes the contact API. Hosting previews use noindex independently of sample access. After deployment, check the six URLs in `/sitemap.xml` on the canonical host. Verify the domain in Google Search Console and Bing Webmaster Tools, submit the sitemap and inspect each service URL. Check that the host serves search crawlers the same content as visitors. Monitor impressions, clicks and qualified inquiries by service. A crawl, a search listing and a citation are separate outcomes.
 
 ## Operational notes
 

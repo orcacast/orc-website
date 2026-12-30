@@ -1,3 +1,5 @@
+import JsonLd from '@/components/JsonLd';
+import { organizationGraph } from '@/lib/structuredData';
 import Hero from '@/components/Hero';
 import { Examples } from '@/components/Players';
 import About from '@/components/About';
@@ -20,15 +22,15 @@ const questions = [
   ],
   [
     'Is AI UGC a real customer review?',
-    'No. The presenter and voice are synthetic and clearly labeled. I use your approved product facts and never invent personal experience, testimonials or results.',
+    'No. The presenter and voice are synthetic and clearly labeled. We use your approved product facts and never invent personal experience, testimonials or results.',
   ],
   [
     'Can I use the video in paid ads?',
-    'Tell me the platforms, markets and dates you have in mind. I’ll check usage rights for product assets, voices, presenters and other media, then confirm the permitted uses and any licensing costs in writing.',
+    'Tell us the platforms, markets and dates you have in mind. We’ll check usage rights for product assets, voices, presenters and other media, then confirm the permitted uses and any licensing costs in writing.',
   ],
   [
     'What if my recording has fewer than three strong moments?',
-    'I review it before invoicing. If I can’t find three useful clips, I’ll ask for another recording or decline the project.',
+    'We review your recording before invoicing. If we can’t find three useful clips, we’ll ask for another recording or decline the project.',
   ],
   [
     'What counts as a revision?',
@@ -36,17 +38,18 @@ const questions = [
   ],
   [
     'How will you handle my materials?',
-    'We agree on access and deletion dates before work begins. I ask permission before sharing assets with external AI tools or showing any work in my portfolio.',
+    'We agree on access and deletion dates before work begins. We ask permission before sharing assets with external AI tools or showing any work in our portfolio.',
   ],
   [
     'Do you publish or manage ads?',
-    'You receive finished files to publish on your accounts. I don’t run campaigns, buy ad space or guarantee views or sales.',
+    'You receive finished files to publish on your accounts. We don’t run campaigns, buy ad space or guarantee views or sales.',
   ],
 ];
 
 export default function Home() {
   return (
     <>
+      <JsonLd data={organizationGraph()} />
       <Hero />
       <Services />
       <Examples visible={visibleSlugs} />

@@ -5,6 +5,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
+        // Includes Googlebot, Bingbot and OAI-SearchBot. Keep the same API exclusion for all.
         userAgent: '*',
         allow: '/',
         // Nothing to index behind the contact handler.
@@ -12,6 +13,5 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
-    host: siteUrl,
   };
 }

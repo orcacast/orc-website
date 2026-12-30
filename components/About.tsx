@@ -7,19 +7,21 @@ export default function About({ standalone = false }: { standalone?: boolean }) 
       <div className="wrap split">
         <div>
           <Label>About Orcacast</Label>
-          <Heading>One studio. One point of contact.</Heading>
+          <Heading>A short-form video studio in Indonesia.</Heading>
         </div>
         <div className="bio">
           <p>
-            I run Orcacast from Indonesia and work in English and Bahasa Indonesia. I edit long
-            recordings into clips and create product ads with AI.
+            Orcacast creates short videos in English and Bahasa Indonesia for creators and brands.
           </p>
           <p>
-            For a podcast, I listen for the answer that makes sense on its own. For a product, I start
-            with the one detail a buyer needs to see or hear. Then we choose a close-up, a presenter or a
-            short demonstration to show it.
+            For podcasts and interviews, we look for stories and answers that make sense even if
+            you’ve never seen the full episode.
           </p>
-          <p>You work directly with me from the first brief through revisions.</p>
+          <p>
+            For product videos, we start with a question a buyer might ask. An AI video ad can show
+            the answer in a close-up or demo. An AI UGC video uses a clearly labeled AI presenter
+            to explain it on camera.
+          </p>
         </div>
       </div>
     </section>

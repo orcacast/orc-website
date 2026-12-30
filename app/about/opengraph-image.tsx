@@ -4,7 +4,7 @@ export const size = ogSize;
 export const contentType = ogContentType;
 export default function Image() {
   return renderOgImage({
-    title: 'A founder-run video studio in Indonesia.',
+    title: 'A short-form video studio in Indonesia.',
     subtitle: 'Video Clipping · AI Video Ads · AI UGC',
   });
 }

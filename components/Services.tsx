@@ -1,4 +1,4 @@
-import { services, type ServiceId } from '@/lib/services';
+import { servicePath, services, type ServiceId } from '@/lib/services';
 import { requestLabel, turnaroundConfirmed, visibleSlugs } from '@/lib/studio';
 import { Arrow, Label } from './UI';
 
@@ -41,7 +41,7 @@ export function ServiceMenu() {
   return (
     <div className="menu-panel">
       {services.map((service) => (
-        <a key={service.id} href={'#' + service.id}>
+        <a key={service.id} href={servicePath(service.id)}>
           <ServiceIcon id={service.id} />
           <span>
             {service.name}
@@ -65,10 +65,16 @@ export function Services() {
           {services.map((service) => (
             <article key={service.id}>
               <ServiceIcon id={service.id} />
-              <h3>{service.name}</h3>
+              <h3>
+                <a href={servicePath(service.id)}>{service.name}</a>
+              </h3>
               <p className="fit">{service.fit}</p>
               <p>{service.summary}</p>
-              <a className="text-link" href={'#' + service.id}>
+              <a
+                className="text-link"
+                href={servicePath(service.id)}
+                aria-label={service.name + ' details and pricing'}
+              >
                 From US${service.price} · {service.unit}
                 <Arrow direction="right" />
               </a>
@@ -134,7 +140,7 @@ export function Pricing() {
           ))}
         </dl>
         <p className="terms-note">
-          I’ll confirm the final fee and usage rights in writing before payment. You handle posting and
+          We’ll confirm the final fee and usage rights in writing before payment. You handle posting and
           ad spend.
         </p>
       </div>

@@ -1,5 +1,5 @@
 import Logo from './Logo';
-import { Arrow } from './UI';
+import HeaderQuote from './HeaderQuote';
 import { requestLabel, visibleSlugs } from '@/lib/studio';
 
 export default function Header() {
@@ -13,9 +13,7 @@ export default function Header() {
           <a href="/#pricing">Pricing</a>
           <a href="/#about">About</a>
         </nav>
-        <a className="button small" href="/#contact">
-          {requestLabel} <Arrow />
-        </a>
+        <HeaderQuote label={requestLabel} />
       </div>
     </header>
   );
